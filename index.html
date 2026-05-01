@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HerSignal AI - Final</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #fff5f7;
+}
+
+/* ANIMATION */
+.fade {
+  animation: fadeIn 0.6s ease;
+}
+@keyframes fadeIn {
+  from {opacity:0; transform: translateY(10px);}
+  to {opacity:1; transform: translateY(0);}
+}
+
+/* LOGIN */
+.login {
+  display: flex;
+  height: 100vh;
+}
+
+.left {
+  flex: 1;
+  background: linear-gradient(135deg,#ff8fab,#ff6f91);
+  color: white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+.right {
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.form {
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  width:280px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+input {
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+button {
+  width:100%;
+  padding:10px;
+  background:#ff6f91;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover {
+  background:#ff4d79;
+}
+
+/* DASHBOARD */
+.container {
+  display:none;
+}
+
+.sidebar {
+  width:230px;
+  background:white;
+  height:100vh;
+  padding:20px;
+}
+
+.sidebar h2 {
+  color:#ff6f91;
+}
+
+.sidebar p {
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.sidebar p:hover {
+  background:#ffe3ea;
+}
+
+.main {
+  flex:1;
+  padding:20px;
+}
+
+/* HEADER */
+.header {
+  display:flex;
+  justify-content:space-between;
+}
+
+/* CARDS */
+.cards {
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+}
+
+.card {
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  flex:1;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+  transition:0.3s;
+}
+.card:hover {
+  transform:translateY(-5px);
+}
+
+/* SECTIONS */
+.section {
+  background:white;
+  margin-top:20px;
+  padding:20px;
+  border-radius:12px;
+}
+
+/* RISK CIRCLE */
+.circle {
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  border:10px solid #4CAF50;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:auto;
+  font-weight:bold;
+  color:#4CAF50;
+}
+
+/* CALENDAR */
+.calendar {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+}
+.day {
+  background:#ffe3ea;
+  padding:10px;
+  text-align:center;
+  border-radius:5px;
+}
+
+/* CHAT */
+.chatbox {
+  height:250px;
+  overflow-y:auto;
+  border:1px solid #ddd;
+  padding:10px;
+  border-radius:8px;
+}
+.msg {
+  background:#ffe3ea;
+  padding:8px;
+  margin:5px 0;
+  border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login fade">
+  <div class="left">
+    <h1>HerSignal AI 🌸</h1>
+    <p>Understand • Predict • Improve</p>
+  </div>
+
+  <div class="right">
+    <div class="form">
+      <h2>Sign In</h2>
+      <input placeholder="Email">
+      <input type="password" placeholder="Password">
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container">
+
+  <div class="sidebar">
+    <h2>HerSignal</h2>
+    <p onclick="showPage('dashboard')">Dashboard</p>
+    <p onclick="showPage('calendar')">Calendar</p>
+    <p onclick="showPage('chat')">Chat</p>
+    <p onclick="logout()">Logout</p>
+  </div>
+
+  <div class="main fade" id="main">
+
+    <div class="header">
+      <h2>Good Morning 🌸</h2>
+      <p>User</p>
+    </div>
+
+    <!-- CARDS -->
+    <div class="cards">
+      <div class="card">28 Days</div>
+      <div class="card">5 Days Left</div>
+      <div class="card">Regular</div>
+      <div class="card">78%</div>
+    </div>
+
+    <!-- CHART -->
+    <div class="section">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <!-- RISK -->
+    <div class="section">
+      <h3>AI Health Risk</h3>
+      <div class="circle">Low Risk</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div id="calendar" style="display:none; padding:20px;" class="fade">
+  <h2>Cycle Calendar 📅</h2>
+  <div class="calendar" id="cal"></div>
+  <button onclick="back()">Back</button>
+</div>
+
+<!-- CHAT -->
+<div id="chat" style="display:none; padding:20px;" class="fade">
+  <h2>Chat with AI 💬</h2>
+
+  <div class="chatbox" id="chatbox"></div>
+
+  <input id="msg" placeholder="Type message...">
+  <button onclick="send()">Send</button>
+
+  <button onclick="back()">Back</button>
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="flex";
+  loadChart();
+  loadCalendar();
+}
+
+/* NAVIGATION */
+function showPage(page){
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById(page).style.display="block";
+}
+
+function back(){
+  document.getElementById("calendar").style.display="none";
+  document.getElementById("chat").style.display="none";
+  document.getElementById("dashboard").style.display="flex";
+}
+
+function logout(){
+  location.reload();
+}
+
+/* CHART */
+function loadChart(){
+  new Chart(document.getElementById('chart'), {
+    type:'line',
+    data:{
+      labels:["Jan","Feb","Mar","Apr","May"],
+      datasets:[{
+        label:"Cycle",
+        data:[28,25,30,27,29],
+        borderColor:"#ff6f91"
+      }]
+    }
+  });
+}
+
+/* CALENDAR */
+function loadCalendar(){
+  let cal = document.getElementById("cal");
+  for(let i=1;i<=30;i++){
+    cal.innerHTML += `<div class="day">${i}</div>`;
+  }
+}
+
+/* CHAT */
+function send(){
+  let msg = document.getElementById("msg").value;
+  let box = document.getElementById("chatbox");
+
+  box.innerHTML += `<div class="msg">${msg}</div>`;
+  box.innerHTML += `<div class="msg">Stay hydrated & track symptoms 🌸</div>`;
+
+  document.getElementById("msg").value="";
+}
+
+</script>
+
+</body>
+</html>
